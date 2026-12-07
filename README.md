@@ -19,13 +19,13 @@ pluginManagement {
 ```groovy
 // build.gradle
 plugins {
-    id 'com.krakenplugins.plugin' version '0.2.0'
+    id 'com.krakenplugins.plugin' version '0.2.1'
 }
 
 kraken {
     // All optional.
-    // apiVersion = '5.2.2'                            // adds com.github.kraken:kraken-api (compileOnly, testImplementation)
-    // runeliteVersion = '1.13.1'                      // adds net.runelite:client (compileOnly, testImplementation)
+    // apiVersion = '5.5.2'                            // adds com.github.kraken:kraken-api (compileOnly, testImplementation)
+    // runeliteVersion = '1.13.9'                      // adds net.runelite:client (compileOnly, testImplementation)
     // lombokVersion = '1.18.30'                       // adds Lombok and its annotation processor
     // addRepositories = false                         // when settings.gradle declares the repositories
     // profile = 'MyCharacter'                         // linked Jagex profile, passed as --kraken-profile
@@ -48,7 +48,7 @@ kraken {
 
 With `apiVersion` and `runeliteVersion` set, the plugin adds the Kraken, RuneLite and Maven Central repositories, each
 limited to the groups it serves, and declares both dependencies `compileOnly` (the client provides them at runtime) and
-`testImplementation`. Without them, declare the dependencies yourself as before.
+`testImplementation`. Without them, declare the dependencies yourself.
 
 The plugin also writes the project `version` into the jar manifest as `Implementation-Version`, which the Kraken client
 shows as the plugin's version. A build that sets `Implementation-Version` itself keeps its own value.
@@ -83,9 +83,9 @@ command the Kraken launcher's installer configures. That means:
 
 ### Version warnings
 
-Compiling against an older Kraken API than the client runs is usually fine, but not always: 5.1.4 and 5.2 changed the
-signatures of methods earlier releases had (`GroundObjectQuery.stackValueAbove`, `ItemPriceService.getItemPrice`). `krakenCheck` (below) catches both directions. `krakenVersions` warns
-when:
+Compiling against an older Kraken API than the client runs is usually fine, but a release can change a method's
+signature, and a plugin built against the old signature then fails in the client. `krakenCheck` (below) catches this in
+both directions. `krakenVersions` warns when:
 
 - the API you compile against is **newer** than the one the client runs, since newer methods throw
   `NoSuchMethodError` in the client;
@@ -93,8 +93,7 @@ when:
   test runs that put `kraken-api` on the classpath; `runKraken` is unaffected.
 
 The hook target comes from the `Kraken-RuneLite-Version` and `Kraken-Game-Revision` attributes in the Kraken API jar's
-manifest, which `kraken-api` copies from the `runeliteVersion` and `revision` fields `kraken-updater` writes into
-`hooks.json`.
+manifest, which `kraken-api` copies from the `runeliteVersion` and `revision` fields of its `hooks.json`.
 
 ### Checking against the client's Kraken API
 
@@ -118,7 +117,7 @@ skips it.
 
 ### Releasing an external repository
 
-The Kraken client can load plugins from any URL that serves a signed manifest (see the external repositories guide). A
+The Kraken client can load plugins from any URL that serves a signed manifest (see the [external repositories guide](https://kraken-plugins.com/docs/api/external-repositories.html)). A
 release is three steps:
 
 1. Create a signing key once with `./gradlew krakenKeygen`, and store the file it writes as the `KRAKEN_SIGNING_KEY`
